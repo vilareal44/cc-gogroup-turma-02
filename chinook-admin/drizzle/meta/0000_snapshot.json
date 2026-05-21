@@ -1,0 +1,885 @@
+{
+  "id": "00000000-0000-0000-0000-000000000000",
+  "prevId": "",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.Artist": {
+      "name": "Artist",
+      "schema": "",
+      "columns": {
+        "ArtistId": {
+          "name": "ArtistId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Name": {
+          "name": "Name",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.Album": {
+      "name": "Album",
+      "schema": "",
+      "columns": {
+        "AlbumId": {
+          "name": "AlbumId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Title": {
+          "name": "Title",
+          "type": "varchar(160)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ArtistId": {
+          "name": "ArtistId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "IFK_AlbumArtistId": {
+          "name": "IFK_AlbumArtistId",
+          "columns": [
+            {
+              "expression": "ArtistId",
+              "asc": true,
+              "nulls": "last",
+              "opclass": "int4_ops",
+              "isExpression": false
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FK_AlbumArtistId": {
+          "name": "FK_AlbumArtistId",
+          "tableFrom": "Album",
+          "tableTo": "Artist",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "ArtistId"
+          ],
+          "columnsTo": [
+            "ArtistId"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.Employee": {
+      "name": "Employee",
+      "schema": "",
+      "columns": {
+        "EmployeeId": {
+          "name": "EmployeeId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "LastName": {
+          "name": "LastName",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "FirstName": {
+          "name": "FirstName",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Title": {
+          "name": "Title",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ReportsTo": {
+          "name": "ReportsTo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "BirthDate": {
+          "name": "BirthDate",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "HireDate": {
+          "name": "HireDate",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Address": {
+          "name": "Address",
+          "type": "varchar(70)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "City": {
+          "name": "City",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "State": {
+          "name": "State",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Country": {
+          "name": "Country",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "PostalCode": {
+          "name": "PostalCode",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Phone": {
+          "name": "Phone",
+          "type": "varchar(24)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Fax": {
+          "name": "Fax",
+          "type": "varchar(24)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Email": {
+          "name": "Email",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "IFK_EmployeeReportsTo": {
+          "name": "IFK_EmployeeReportsTo",
+          "columns": [
+            {
+              "expression": "ReportsTo",
+              "asc": true,
+              "nulls": "last",
+              "opclass": "int4_ops",
+              "isExpression": false
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FK_EmployeeReportsTo": {
+          "name": "FK_EmployeeReportsTo",
+          "tableFrom": "Employee",
+          "tableTo": "Employee",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "ReportsTo"
+          ],
+          "columnsTo": [
+            "EmployeeId"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.Customer": {
+      "name": "Customer",
+      "schema": "",
+      "columns": {
+        "CustomerId": {
+          "name": "CustomerId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "FirstName": {
+          "name": "FirstName",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "LastName": {
+          "name": "LastName",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Company": {
+          "name": "Company",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Address": {
+          "name": "Address",
+          "type": "varchar(70)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "City": {
+          "name": "City",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "State": {
+          "name": "State",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Country": {
+          "name": "Country",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "PostalCode": {
+          "name": "PostalCode",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Phone": {
+          "name": "Phone",
+          "type": "varchar(24)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Fax": {
+          "name": "Fax",
+          "type": "varchar(24)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Email": {
+          "name": "Email",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "SupportRepId": {
+          "name": "SupportRepId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "IFK_CustomerSupportRepId": {
+          "name": "IFK_CustomerSupportRepId",
+          "columns": [
+            {
+              "expression": "SupportRepId",
+              "asc": true,
+              "nulls": "last",
+              "opclass": "int4_ops",
+              "isExpression": false
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FK_CustomerSupportRepId": {
+          "name": "FK_CustomerSupportRepId",
+          "tableFrom": "Customer",
+          "tableTo": "Employee",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "SupportRepId"
+          ],
+          "columnsTo": [
+            "EmployeeId"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.Invoice": {
+      "name": "Invoice",
+      "schema": "",
+      "columns": {
+        "InvoiceId": {
+          "name": "InvoiceId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "CustomerId": {
+          "name": "CustomerId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "InvoiceDate": {
+          "name": "InvoiceDate",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "BillingAddress": {
+          "name": "BillingAddress",
+          "type": "varchar(70)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "BillingCity": {
+          "name": "BillingCity",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "BillingState": {
+          "name": "BillingState",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "BillingCountry": {
+          "name": "BillingCountry",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "BillingPostalCode": {
+          "name": "BillingPostalCode",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Total": {
+          "name": "Total",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "IFK_InvoiceCustomerId": {
+          "name": "IFK_InvoiceCustomerId",
+          "columns": [
+            {
+              "expression": "CustomerId",
+              "asc": true,
+              "nulls": "last",
+              "opclass": "int4_ops",
+              "isExpression": false
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FK_InvoiceCustomerId": {
+          "name": "FK_InvoiceCustomerId",
+          "tableFrom": "Invoice",
+          "tableTo": "Customer",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "CustomerId"
+          ],
+          "columnsTo": [
+            "CustomerId"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.InvoiceLine": {
+      "name": "InvoiceLine",
+      "schema": "",
+      "columns": {
+        "InvoiceLineId": {
+          "name": "InvoiceLineId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "InvoiceId": {
+          "name": "InvoiceId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "TrackId": {
+          "name": "TrackId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "UnitPrice": {
+          "name": "UnitPrice",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Quantity": {
+          "name": "Quantity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "IFK_InvoiceLineInvoiceId": {
+          "name": "IFK_InvoiceLineInvoiceId",
+          "columns": [
+            {
+              "expression": "InvoiceId",
+              "asc": true,
+              "nulls": "last",
+              "opclass": "int4_ops",
+              "isExpression": false
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "IFK_InvoiceLineTrackId": {
+          "name": "IFK_InvoiceLineTrackId",
+          "columns": [
+            {
+              "expression": "TrackId",
+              "asc": true,
+              "nulls": "last",
+              "opclass": "int4_ops",
+              "isExpression": false
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FK_InvoiceLineInvoiceId": {
+          "name": "FK_InvoiceLineInvoiceId",
+          "tableFrom": "InvoiceLine",
+          "tableTo": "Invoice",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "InvoiceId"
+          ],
+          "columnsTo": [
+            "InvoiceId"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "FK_InvoiceLineTrackId": {
+          "name": "FK_InvoiceLineTrackId",
+          "tableFrom": "InvoiceLine",
+          "tableTo": "Track",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "TrackId"
+          ],
+          "columnsTo": [
+            "TrackId"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.Track": {
+      "name": "Track",
+      "schema": "",
+      "columns": {
+        "TrackId": {
+          "name": "TrackId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Name": {
+          "name": "Name",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "AlbumId": {
+          "name": "AlbumId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "MediaTypeId": {
+          "name": "MediaTypeId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "GenreId": {
+          "name": "GenreId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Composer": {
+          "name": "Composer",
+          "type": "varchar(220)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Milliseconds": {
+          "name": "Milliseconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Bytes": {
+          "name": "Bytes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "UnitPrice": {
+          "name": "UnitPrice",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "IFK_TrackAlbumId": {
+          "name": "IFK_TrackAlbumId",
+          "columns": [
+            {
+              "expression": "AlbumId",
+              "asc": true,
+              "nulls": "last",
+              "opclass": "int4_ops",
+              "isExpression": false
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "IFK_TrackGenreId": {
+          "name": "IFK_TrackGenreId",
+          "columns": [
+            {
+              "expression": "GenreId",
+              "asc": true,
+              "nulls": "last",
+              "opclass": "int4_ops",
+              "isExpression": false
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "IFK_TrackMediaTypeId": {
+          "name": "IFK_TrackMediaTypeId",
+          "columns": [
+            {
+              "expression": "MediaTypeId",
+              "asc": true,
+              "nulls": "last",
+              "opclass": "int4_ops",
+              "isExpression": false
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FK_TrackAlbumId": {
+          "name": "FK_TrackAlbumId",
+          "tableFrom": "Track",
+          "tableTo": "Album",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "AlbumId"
+          ],
+          "columnsTo": [
+            "AlbumId"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "FK_TrackGenreId": {
+          "name": "FK_TrackGenreId",
+          "tableFrom": "Track",
+          "tableTo": "Genre",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "GenreId"
+          ],
+          "columnsTo": [
+            "GenreId"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "FK_TrackMediaTypeId": {
+          "name": "FK_TrackMediaTypeId",
+          "tableFrom": "Track",
+          "tableTo": "MediaType",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "MediaTypeId"
+          ],
+          "columnsTo": [
+            "MediaTypeId"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.Playlist": {
+      "name": "Playlist",
+      "schema": "",
+      "columns": {
+        "PlaylistId": {
+          "name": "PlaylistId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Name": {
+          "name": "Name",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.Genre": {
+      "name": "Genre",
+      "schema": "",
+      "columns": {
+        "GenreId": {
+          "name": "GenreId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Name": {
+          "name": "Name",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.MediaType": {
+      "name": "MediaType",
+      "schema": "",
+      "columns": {
+        "MediaTypeId": {
+          "name": "MediaTypeId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Name": {
+          "name": "Name",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    },
+    "public.PlaylistTrack": {
+      "name": "PlaylistTrack",
+      "schema": "",
+      "columns": {
+        "PlaylistId": {
+          "name": "PlaylistId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "TrackId": {
+          "name": "TrackId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "IFK_PlaylistTrackTrackId": {
+          "name": "IFK_PlaylistTrackTrackId",
+          "columns": [
+            {
+              "expression": "TrackId",
+              "asc": true,
+              "nulls": "last",
+              "opclass": "int4_ops",
+              "isExpression": false
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FK_PlaylistTrackPlaylistId": {
+          "name": "FK_PlaylistTrackPlaylistId",
+          "tableFrom": "PlaylistTrack",
+          "tableTo": "Playlist",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "PlaylistId"
+          ],
+          "columnsTo": [
+            "PlaylistId"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "FK_PlaylistTrackTrackId": {
+          "name": "FK_PlaylistTrackTrackId",
+          "tableFrom": "PlaylistTrack",
+          "tableTo": "Track",
+          "schemaTo": "public",
+          "columnsFrom": [
+            "TrackId"
+          ],
+          "columnsTo": [
+            "TrackId"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "PK_PlaylistTrack": {
+          "name": "PK_PlaylistTrack",
+          "columns": [
+            "PlaylistId",
+            "TrackId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {},
+      "policies": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "tables": {}
+  }
+}
