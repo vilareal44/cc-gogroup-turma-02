@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Field, FormActions } from "@/components/form-shell";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -61,14 +60,26 @@ export function AlbumForm(props: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="max-w-md space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="title">Título</Label>
-        <Input id="title" {...register("title")} autoFocus />
-        {errors.title && <p className="text-sm text-destructive">{errors.title.message}</p>}
-      </div>
-      <div className="space-y-2">
-        <Label>Artist</Label>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-10">
+      <Field
+        label="Título"
+        hint="O nome do disco — sem aspas, sem itálicos."
+        error={errors.title?.message}
+        name="title"
+      >
+        <Input
+          id="title"
+          {...register("title")}
+          autoFocus
+          className="h-12 w-full rounded-none border-x-0 border-t-0 border-b border-border bg-transparent px-0 font-display text-2xl tracking-tight text-bone shadow-none focus-visible:border-ember focus-visible:ring-0 dark:bg-transparent"
+        />
+      </Field>
+
+      <Field
+        label="Artist"
+        hint="Quem assina o album. FK obrigatória."
+        error={errors.artistId?.message}
+      >
         <Controller
           name="artistId"
           control={control}
@@ -77,8 +88,13 @@ export function AlbumForm(props: Props) {
               value={field.value ? String(field.value) : ""}
               onValueChange={(v) => field.onChange(Number(v))}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione um Artist" />
+              <SelectTrigger className="h-11 w-full rounded-none border-x-0 border-t-0 border-b border-border bg-transparent px-0 py-2 font-body text-base text-bone shadow-none focus-visible:border-ember focus-visible:ring-0 data-[size=default]:h-11 dark:bg-transparent dark:hover:bg-transparent">
+                <SelectValue placeholder="Selecione um Artist…">
+                  {(value) => {
+                    const found = props.artists.find((a) => String(a.artistId) === String(value));
+                    return found ? (found.name ?? `#${found.artistId}`) : "Selecione um Artist…";
+                  }}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {props.artists.map((a) => (
@@ -90,16 +106,13 @@ export function AlbumForm(props: Props) {
             </Select>
           )}
         />
-        {errors.artistId && <p className="text-sm text-destructive">{errors.artistId.message}</p>}
-      </div>
-      <div className="flex gap-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Salvando…" : props.mode === "create" ? "Criar" : "Salvar"}
-        </Button>
-        <Button type="button" variant="outline" onClick={() => router.back()} disabled={pending}>
-          Cancelar
-        </Button>
-      </div>
+      </Field>
+
+      <FormActions
+        pending={pending}
+        primary={props.mode === "create" ? "Criar album" : "Salvar mudanças"}
+        onCancel={() => router.back()}
+      />
     </form>
   );
 }

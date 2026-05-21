@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/page-header";
+import { SearchBar } from "@/components/search-bar";
 import { TracksTable } from "@/features/tracks/components/tracks-table";
 import { listTracks } from "@/features/tracks/server/queries";
 
@@ -11,29 +11,32 @@ export default async function TracksPage({ searchParams }: { searchParams: Searc
   const { q } = await searchParams;
   const rows = await listTracks(q);
   return (
-    <div className="space-y-6">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Tracks</h1>
-          <p className="text-sm text-muted-foreground">
-            {rows.length} resultado(s) {q ? `pra "${q}"` : "(mostrando 100 primeiras)"}.
-          </p>
-        </div>
-        <Link href="/tracks/new">
-          <Button>Nova Track</Button>
-        </Link>
-      </div>
-      <form className="flex gap-2" action="/tracks">
-        <input
-          name="q"
-          defaultValue={q ?? ""}
-          placeholder="Buscar por nome…"
-          className="flex-1 rounded-md border bg-background px-3 py-1.5 text-sm"
-        />
-        <Button type="submit" variant="outline">
-          Buscar
-        </Button>
-      </form>
+    <div className="space-y-10">
+      <PageHeader
+        eyebrow="Lado C · 03 · Tracks"
+        catNo="Cat№ CHK·C·03"
+        title={
+          <>
+            Faixa
+            <br />
+            por <span className="italic text-ember">faixa.</span>
+          </>
+        }
+        subtitle={
+          <>
+            Cada track carrega gênero, mídia, duração e preço. Sem busca, mostramos as 100 primeiras
+            — use o campo abaixo pra abrir o resto do acervo.
+          </>
+        }
+        action={{ href: "/tracks/new", label: "Nova Track" }}
+      />
+      <SearchBar
+        action="/tracks"
+        placeholder="Buscar track por nome…"
+        defaultValue={q}
+        resultCount={rows.length}
+        resultNoun={q ? "resultado(s)" : "faixas (top 100)"}
+      />
       <TracksTable rows={rows} />
     </div>
   );

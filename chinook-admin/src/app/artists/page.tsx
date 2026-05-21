@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/page-header";
+import { SearchBar } from "@/components/search-bar";
 import { ArtistsTable } from "@/features/artists/components/artists-table";
 import { listArtists } from "@/features/artists/server/queries";
 
@@ -11,27 +11,32 @@ export default async function ArtistsPage({ searchParams }: { searchParams: Sear
   const { q } = await searchParams;
   const rows = await listArtists(q);
   return (
-    <div className="space-y-6">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Artists</h1>
-          <p className="text-sm text-muted-foreground">{rows.length} resultado(s).</p>
-        </div>
-        <Link href="/artists/new">
-          <Button>Novo Artist</Button>
-        </Link>
-      </div>
-      <form className="flex gap-2" action="/artists">
-        <input
-          name="q"
-          defaultValue={q ?? ""}
-          placeholder="Buscar por nome…"
-          className="flex-1 rounded-md border bg-background px-3 py-1.5 text-sm"
-        />
-        <Button type="submit" variant="outline">
-          Buscar
-        </Button>
-      </form>
+    <div className="space-y-10">
+      <PageHeader
+        eyebrow="Lado A · 01 · Artists"
+        catNo="Cat№ CHK·A·01"
+        title={
+          <>
+            Vozes &
+            <br />
+            <span className="italic text-ember">bandas.</span>
+          </>
+        }
+        subtitle={
+          <>
+            Quem assina cada lado deste catálogo. Pode ser uma banda, um trio, um solo de jazz —
+            cada nome aqui ancora um ou mais <em className="italic text-bone">albums</em>.
+          </>
+        }
+        action={{ href: "/artists/new", label: "Novo Artist" }}
+      />
+      <SearchBar
+        action="/artists"
+        placeholder="Buscar artist por nome…"
+        defaultValue={q}
+        resultCount={rows.length}
+        resultNoun="resultado(s)"
+      />
       <ArtistsTable rows={rows} />
     </div>
   );

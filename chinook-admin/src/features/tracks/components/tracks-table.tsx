@@ -14,15 +14,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { deleteTrack } from "../server/actions";
 
 export type TrackRow = {
@@ -63,69 +54,102 @@ export function TracksTable({ rows }: { rows: TrackRow[] }) {
   }
 
   if (rows.length === 0) {
-    return <p className="text-muted-foreground">Nenhuma track encontrada.</p>;
+    return (
+      <div className="rounded-md border border-dashed border-border p-12 text-center">
+        <p className="font-display text-2xl italic text-bone/70">Sem faixas pra tocar.</p>
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+          Nenhuma track bate com a busca.
+        </p>
+      </div>
+    );
   }
 
   return (
     <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-16">ID</TableHead>
-            <TableHead>Nome</TableHead>
-            <TableHead>Album / Artist</TableHead>
-            <TableHead className="w-20">Duração</TableHead>
-            <TableHead className="w-20 text-right">Preço</TableHead>
-            <TableHead className="w-48 text-right">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((r) => (
-            <TableRow key={r.trackId}>
-              <TableCell className="font-mono text-xs">{r.trackId}</TableCell>
-              <TableCell>
-                <div>{r.name}</div>
-                {r.composer && <div className="text-xs text-muted-foreground">{r.composer}</div>}
-              </TableCell>
-              <TableCell className="text-sm text-muted-foreground">
-                {r.albumTitle ?? "—"}
-                {r.artistName ? ` · ${r.artistName}` : ""}
-              </TableCell>
-              <TableCell className="font-mono text-xs">{formatDuration(r.milliseconds)}</TableCell>
-              <TableCell className="text-right font-mono text-xs">
-                {Number(r.unitPrice).toFixed(2)}
-              </TableCell>
-              <TableCell className="text-right">
-                <Link href={`/tracks/${r.trackId}/edit`}>
-                  <Button variant="ghost" size="sm">
-                    Editar
-                  </Button>
-                </Link>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive"
-                  onClick={() => setTarget(r)}
-                >
-                  Apagar
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <ul className="divide-y divide-border border-y border-border">
+        <li className="hidden gap-4 py-3 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground md:grid md:grid-cols-[56px_1.6fr_1.2fr_72px_72px_auto]">
+          <span>ID</span>
+          <span>Faixa</span>
+          <span>Album / Artist</span>
+          <span className="text-right">Dur.</span>
+          <span className="text-right">$</span>
+          <span className="text-right">Ações</span>
+        </li>
+        {rows.map((r) => (
+          <li
+            key={r.trackId}
+            className="group/row grid grid-cols-1 gap-2 py-4 transition-colors hover:bg-bone/[0.025] md:grid-cols-[56px_1.6fr_1.2fr_72px_72px_auto] md:items-center md:gap-4"
+          >
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+              {String(r.trackId).padStart(4, "0")}
+            </span>
+            <div className="min-w-0">
+              <Link
+                href={`/tracks/${r.trackId}/edit`}
+                className="font-display text-lg leading-tight text-bone transition-colors hover:text-ember"
+              >
+                {r.name}
+              </Link>
+              {r.composer && (
+                <p className="mt-0.5 truncate text-xs italic text-muted-foreground">
+                  comp. {r.composer}
+                </p>
+              )}
+            </div>
+            <div className="min-w-0 text-sm leading-tight text-bone/80">
+              <p className="truncate">{r.albumTitle ?? "—"}</p>
+              {r.artistName && (
+                <p className="truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                  {r.artistName}
+                </p>
+              )}
+            </div>
+            <span className="text-left font-mono text-xs tabular-nums text-bone/85 md:text-right">
+              {formatDuration(r.milliseconds)}
+            </span>
+            <span className="text-left font-mono text-xs tabular-nums text-bone/85 md:text-right">
+              <span className="text-muted-foreground">$</span>
+              {Number(r.unitPrice).toFixed(2)}
+            </span>
+            <div className="flex items-center gap-3 opacity-80 transition-opacity group-hover/row:opacity-100 md:justify-end">
+              <Link
+                href={`/tracks/${r.trackId}/edit`}
+                className="font-mono text-[10px] uppercase tracking-[0.22em] text-bone/80 hover:text-ember"
+              >
+                Editar
+              </Link>
+              <span aria-hidden className="text-border">
+                |
+              </span>
+              <button
+                type="button"
+                onClick={() => setTarget(r)}
+                className="font-mono text-[10px] uppercase tracking-[0.22em] text-bone/60 transition-colors hover:text-destructive"
+              >
+                Apagar
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
       <AlertDialog open={target !== null} onOpenChange={(o) => !o && setTarget(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="border-border bg-card">
           <AlertDialogHeader>
-            <AlertDialogTitle>Apagar Track?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Vai apagar &quot;{target?.name}&quot; (#{target?.trackId}). Se a track estiver em
-              InvoiceLine ou Playlist, a operação falha.
+            <AlertDialogTitle className="font-display text-2xl tracking-tight">
+              Apagar esta track?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              Vai apagar &ldquo;<span className="text-bone">{target?.name}</span>&rdquo; (#
+              {target?.trackId}). Se a track estiver em InvoiceLine ou Playlist, a operação falha.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} disabled={pending}>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              disabled={pending}
+              className="bg-destructive/20 text-destructive hover:bg-destructive/30"
+            >
               {pending ? "Apagando…" : "Apagar"}
             </AlertDialogAction>
           </AlertDialogFooter>

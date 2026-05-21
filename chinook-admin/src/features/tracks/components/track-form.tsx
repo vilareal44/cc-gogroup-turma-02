@@ -4,9 +4,8 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Field, FormActions } from "@/components/form-shell";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -83,6 +82,15 @@ function toPayload(v: FormState) {
   };
 }
 
+const inputBase =
+  "h-11 w-full rounded-none border-x-0 border-t-0 border-b border-border bg-transparent px-0 font-body text-base text-bone shadow-none focus-visible:border-ember focus-visible:ring-0 dark:bg-transparent";
+const inputBig =
+  "h-12 w-full rounded-none border-x-0 border-t-0 border-b border-border bg-transparent px-0 font-display text-2xl tracking-tight text-bone shadow-none focus-visible:border-ember focus-visible:ring-0 dark:bg-transparent";
+const inputMono =
+  "h-11 w-full rounded-none border-x-0 border-t-0 border-b border-border bg-transparent px-0 font-mono text-base tabular-nums text-bone shadow-none focus-visible:border-ember focus-visible:ring-0 dark:bg-transparent";
+const triggerEditorial =
+  "h-11 w-full rounded-none border-x-0 border-t-0 border-b border-border bg-transparent px-0 py-2 font-body text-base text-bone shadow-none focus-visible:border-ember focus-visible:ring-0 data-[size=default]:h-11 dark:bg-transparent dark:hover:bg-transparent";
+
 export function TrackForm(props: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -135,127 +143,147 @@ export function TrackForm(props: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="max-w-xl space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="name">Nome</Label>
-        <Input id="name" {...register("name", { required: "Nome é obrigatório" })} autoFocus />
-        {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
-      </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-10">
+      <Field
+        label="Nome"
+        hint="Título da faixa, como impresso no encarte."
+        error={errors.name?.message}
+        name="name"
+      >
+        <Input
+          id="name"
+          {...register("name", { required: "Nome é obrigatório" })}
+          autoFocus
+          className={inputBig}
+        />
+      </Field>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label>Album</Label>
-          <Controller
-            name="albumId"
-            control={control}
-            render={({ field }) => (
-              <Select value={field.value || NONE} onValueChange={field.onChange}>
-                <SelectTrigger>
-                  <SelectValue placeholder="(nenhum)" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE}>(nenhum)</SelectItem>
-                  {props.albums.map((a) => (
-                    <SelectItem key={a.albumId} value={String(a.albumId)}>
-                      {a.title}
-                      {a.artistName ? ` — ${a.artistName}` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label>MediaType</Label>
-          <Controller
-            name="mediaTypeId"
-            control={control}
-            rules={{ validate: (v) => (v && v !== "" ? true : "Selecione um MediaType") }}
-            render={({ field }) => (
-              <Select value={field.value || ""} onValueChange={field.onChange}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione…" />
-                </SelectTrigger>
-                <SelectContent>
-                  {props.mediaTypes.map((m) => (
-                    <SelectItem key={m.mediaTypeId} value={String(m.mediaTypeId)}>
-                      {m.name ?? `#${m.mediaTypeId}`}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-          {errors.mediaTypeId && (
-            <p className="text-sm text-destructive">{errors.mediaTypeId.message}</p>
+      <Field label="Album" hint="A qual prensagem essa faixa pertence (opcional).">
+        <Controller
+          name="albumId"
+          control={control}
+          render={({ field }) => (
+            <Select value={field.value || NONE} onValueChange={field.onChange}>
+              <SelectTrigger className={triggerEditorial}>
+                <SelectValue placeholder="(nenhum)">
+                  {(value) => {
+                    if (!value || value === NONE) return "(nenhum)";
+                    const found = props.albums.find((a) => String(a.albumId) === String(value));
+                    if (!found) return value;
+                    return found.artistName ? `${found.title} — ${found.artistName}` : found.title;
+                  }}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NONE}>(nenhum)</SelectItem>
+                {props.albums.map((a) => (
+                  <SelectItem key={a.albumId} value={String(a.albumId)}>
+                    {a.title}
+                    {a.artistName ? ` — ${a.artistName}` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
-        </div>
+        />
+      </Field>
 
-        <div className="space-y-2">
-          <Label>Genre</Label>
-          <Controller
-            name="genreId"
-            control={control}
-            render={({ field }) => (
-              <Select value={field.value || NONE} onValueChange={field.onChange}>
-                <SelectTrigger>
-                  <SelectValue placeholder="(nenhum)" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE}>(nenhum)</SelectItem>
-                  {props.genres.map((g) => (
-                    <SelectItem key={g.genreId} value={String(g.genreId)}>
-                      {g.name ?? `#${g.genreId}`}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </div>
+      <Field
+        label="MediaType"
+        hint="O formato da mídia. Obrigatório."
+        error={errors.mediaTypeId?.message}
+      >
+        <Controller
+          name="mediaTypeId"
+          control={control}
+          rules={{ validate: (v) => (v && v !== "" ? true : "Selecione um MediaType") }}
+          render={({ field }) => (
+            <Select value={field.value || ""} onValueChange={field.onChange}>
+              <SelectTrigger className={triggerEditorial}>
+                <SelectValue placeholder="Selecione…">
+                  {(value) => {
+                    if (!value) return "Selecione…";
+                    const found = props.mediaTypes.find(
+                      (m) => String(m.mediaTypeId) === String(value),
+                    );
+                    return found ? (found.name ?? `#${found.mediaTypeId}`) : value;
+                  }}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {props.mediaTypes.map((m) => (
+                  <SelectItem key={m.mediaTypeId} value={String(m.mediaTypeId)}>
+                    {m.name ?? `#${m.mediaTypeId}`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        />
+      </Field>
 
-        <div className="space-y-2">
-          <Label htmlFor="composer">Composer</Label>
-          <Input id="composer" {...register("composer")} />
-        </div>
+      <Field label="Genre" hint="Para indexar e filtrar (opcional).">
+        <Controller
+          name="genreId"
+          control={control}
+          render={({ field }) => (
+            <Select value={field.value || NONE} onValueChange={field.onChange}>
+              <SelectTrigger className={triggerEditorial}>
+                <SelectValue placeholder="(nenhum)">
+                  {(value) => {
+                    if (!value || value === NONE) return "(nenhum)";
+                    const found = props.genres.find((g) => String(g.genreId) === String(value));
+                    return found ? (found.name ?? `#${found.genreId}`) : value;
+                  }}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NONE}>(nenhum)</SelectItem>
+                {props.genres.map((g) => (
+                  <SelectItem key={g.genreId} value={String(g.genreId)}>
+                    {g.name ?? `#${g.genreId}`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        />
+      </Field>
 
-        <div className="space-y-2">
-          <Label htmlFor="milliseconds">Duração (ms)</Label>
+      <Field label="Composer" hint="Crédito autoral, opcional.">
+        <Input id="composer" {...register("composer")} className={inputBase} />
+      </Field>
+
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+        <Field label="Duração (ms)">
           <Input
             id="milliseconds"
             type="number"
             min={0}
             {...register("milliseconds", { required: true })}
+            className={inputMono}
           />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="bytes">Bytes</Label>
-          <Input id="bytes" type="number" min={0} {...register("bytes")} />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="unitPrice">Preço unitário</Label>
+        </Field>
+        <Field label="Bytes">
+          <Input id="bytes" type="number" min={0} {...register("bytes")} className={inputMono} />
+        </Field>
+        <Field label="Preço unitário">
           <Input
             id="unitPrice"
             type="number"
             min={0}
             step="0.01"
             {...register("unitPrice", { required: true })}
+            className={inputMono}
           />
-        </div>
+        </Field>
       </div>
 
-      <div className="flex gap-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Salvando…" : props.mode === "create" ? "Criar" : "Salvar"}
-        </Button>
-        <Button type="button" variant="outline" onClick={() => router.back()} disabled={pending}>
-          Cancelar
-        </Button>
-      </div>
+      <FormActions
+        pending={pending}
+        primary={props.mode === "create" ? "Criar track" : "Salvar mudanças"}
+        onCancel={() => router.back()}
+      />
     </form>
   );
 }

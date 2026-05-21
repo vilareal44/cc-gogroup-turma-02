@@ -14,15 +14,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { deleteAlbum } from "../server/actions";
 
 export type AlbumRow = {
@@ -53,57 +44,83 @@ export function AlbumsTable({ rows }: { rows: AlbumRow[] }) {
   }
 
   if (rows.length === 0) {
-    return <p className="text-muted-foreground">Nenhum album encontrado.</p>;
+    return (
+      <div className="rounded-md border border-dashed border-border p-12 text-center">
+        <p className="font-display text-2xl italic text-bone/70">Sem prensagens no acervo.</p>
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+          Nenhum album bate com a busca.
+        </p>
+      </div>
+    );
   }
 
   return (
     <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-20">ID</TableHead>
-            <TableHead>Título</TableHead>
-            <TableHead>Artist</TableHead>
-            <TableHead className="w-48 text-right">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((r) => (
-            <TableRow key={r.albumId}>
-              <TableCell className="font-mono text-xs">{r.albumId}</TableCell>
-              <TableCell>{r.title}</TableCell>
-              <TableCell className="text-muted-foreground">{r.artistName ?? "—"}</TableCell>
-              <TableCell className="text-right">
-                <Link href={`/albums/${r.albumId}/edit`}>
-                  <Button variant="ghost" size="sm">
-                    Editar
-                  </Button>
-                </Link>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive"
-                  onClick={() => setTarget(r)}
-                >
-                  Apagar
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <ul className="divide-y divide-border border-y border-border">
+        <li className="grid grid-cols-[64px_1.6fr_1fr_auto] gap-4 py-3 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+          <span>ID</span>
+          <span>Título</span>
+          <span>Artist</span>
+          <span className="text-right">Ações</span>
+        </li>
+        {rows.map((r) => (
+          <li
+            key={r.albumId}
+            className="group/row grid grid-cols-[64px_1.6fr_1fr_auto] items-center gap-4 py-4 transition-colors hover:bg-bone/[0.025]"
+          >
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+              {String(r.albumId).padStart(4, "0")}
+            </span>
+            <div className="min-w-0">
+              <Link
+                href={`/albums/${r.albumId}/edit`}
+                className="font-display text-xl leading-tight text-bone transition-colors hover:text-ember"
+              >
+                {r.title}
+              </Link>
+            </div>
+            <span className="truncate font-body text-sm italic text-bone/70">
+              {r.artistName ?? "—"}
+            </span>
+            <div className="flex items-center gap-3 opacity-70 transition-opacity group-hover/row:opacity-100">
+              <Link
+                href={`/albums/${r.albumId}/edit`}
+                className="font-mono text-[10px] uppercase tracking-[0.22em] text-bone/80 hover:text-ember"
+              >
+                Editar
+              </Link>
+              <span aria-hidden className="text-border">
+                |
+              </span>
+              <button
+                type="button"
+                onClick={() => setTarget(r)}
+                className="font-mono text-[10px] uppercase tracking-[0.22em] text-bone/60 transition-colors hover:text-destructive"
+              >
+                Apagar
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
       <AlertDialog open={target !== null} onOpenChange={(o) => !o && setTarget(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="border-border bg-card">
           <AlertDialogHeader>
-            <AlertDialogTitle>Apagar Album?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Vai apagar &quot;{target?.title}&quot; (#{target?.albumId}). Se houver tracks
-              vinculadas, a operação falha.
+            <AlertDialogTitle className="font-display text-2xl tracking-tight">
+              Apagar este album?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              Vai apagar &ldquo;<span className="text-bone">{target?.title}</span>&rdquo; (#
+              {target?.albumId}). Se houver tracks vinculadas, a operação falha.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} disabled={pending}>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              disabled={pending}
+              className="bg-destructive/20 text-destructive hover:bg-destructive/30"
+            >
               {pending ? "Apagando…" : "Apagar"}
             </AlertDialogAction>
           </AlertDialogFooter>

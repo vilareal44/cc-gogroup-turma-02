@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/page-header";
+import { SearchBar } from "@/components/search-bar";
 import { AlbumsTable } from "@/features/albums/components/albums-table";
 import { listAlbums } from "@/features/albums/server/queries";
 
@@ -11,27 +11,32 @@ export default async function AlbumsPage({ searchParams }: { searchParams: Searc
   const { q } = await searchParams;
   const rows = await listAlbums(q);
   return (
-    <div className="space-y-6">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Albums</h1>
-          <p className="text-sm text-muted-foreground">{rows.length} resultado(s).</p>
-        </div>
-        <Link href="/albums/new">
-          <Button>Novo Album</Button>
-        </Link>
-      </div>
-      <form className="flex gap-2" action="/albums">
-        <input
-          name="q"
-          defaultValue={q ?? ""}
-          placeholder="Buscar por título…"
-          className="flex-1 rounded-md border bg-background px-3 py-1.5 text-sm"
-        />
-        <Button type="submit" variant="outline">
-          Buscar
-        </Button>
-      </form>
+    <div className="space-y-10">
+      <PageHeader
+        eyebrow="Lado B · 02 · Albums"
+        catNo="Cat№ CHK·B·02"
+        title={
+          <>
+            Pressings &
+            <br />
+            <span className="italic text-ember">capas.</span>
+          </>
+        }
+        subtitle={
+          <>
+            Cada album pertence a um <em className="italic text-bone">artist</em> e abriga uma
+            constelação de <em className="italic text-bone">tracks</em>. Aqui é onde a edição mora.
+          </>
+        }
+        action={{ href: "/albums/new", label: "Novo Album" }}
+      />
+      <SearchBar
+        action="/albums"
+        placeholder="Buscar album por título…"
+        defaultValue={q}
+        resultCount={rows.length}
+        resultNoun="resultado(s)"
+      />
       <AlbumsTable rows={rows} />
     </div>
   );
